@@ -1,0 +1,15 @@
+google-generativeai
+python-dotenv
+fastapi
+uvicorn
+pydantic
+httpx
+numpy
+pandas
+yfinance
+googlesearch-python
+chromadb
+sentence-transformers
+ta-lib
+chromadb
+sentence-transformers

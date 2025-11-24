@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+
+# Node.js
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Environment Variables
+.env
+
+# Logs
+*.log
+debug_tools.log
+
+# User Data
+user_preferences.json
+user_data.json
+
+# IDEs
+.vscode/
+.idea/
