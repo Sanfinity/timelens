@@ -1,4 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Sidebar from './components/Sidebar'
+import Chat from './pages/Chat'
+import PortfolioRisk from './pages/PortfolioRisk'
+import MemoryBank from './pages/MemoryBank'
+import Settings from './pages/Settings'
 import './App.css'
 
 function App() {
@@ -16,7 +22,6 @@ function App() {
 
   const [activeSessionId, setActiveSessionId] = useState(() => {
     const savedActiveSessionId = localStorage.getItem('timelens_active_session')
-    // Ensure the saved active session ID still exists in the current sessions list
     if (savedActiveSessionId && sessions.some(s => s.id === savedActiveSessionId)) {
       return savedActiveSessionId
     }
@@ -27,18 +32,9 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [editingSessionId, setEditingSessionId] = useState(null)
   const [editName, setEditName] = useState('')
-  const messagesEndRef = useRef(null)
 
   const activeSession = sessions.find(s => s.id === activeSessionId) || sessions[0]
   const messages = activeSession.messages
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }
-
-  useEffect(() => {
-    scrollToBottom()
-  }, [messages])
 
   useEffect(() => {
     localStorage.setItem('timelens_sessions', JSON.stringify(sessions))
@@ -84,7 +80,6 @@ function App() {
     const newSessions = sessions.filter(s => s.id !== sessionId)
 
     if (newSessions.length === 0) {
-      // If deleting the last session, create a new empty one
       const newSession = {
         id: 'session_' + Date.now(),
         name: 'New Session',
@@ -117,7 +112,6 @@ function App() {
     const userMessage = { role: 'user', content: input }
     const updatedMessages = [...messages, userMessage]
 
-    // Optimistically update UI
     updateActiveSessionMessages(updatedMessages)
     setInput('')
     setIsLoading(true)
@@ -134,7 +128,6 @@ function App() {
       const data = await response.json()
       const botMessage = { role: 'bot', content: data.response }
 
-      // Update with bot response
       setSessions(prev => prev.map(session =>
         session.id === activeSessionId
           ? { ...session, messages: [...updatedMessages, botMessage] }
@@ -154,107 +147,41 @@ function App() {
   }
 
   return (
-    <div className="app-container">
-      <div className="sidebar">
-        <div className="logo">TIMELENS</div>
+    <Router>
+      <div className="app-container">
+        <Sidebar
+          sessions={sessions}
+          activeSessionId={activeSessionId}
+          createNewSession={createNewSession}
+          switchSession={switchSession}
+          deleteSession={deleteSession}
+          editingSessionId={editingSessionId}
+          startEditing={startEditing}
+          editName={editName}
+          setEditName={setEditName}
+          saveSessionName={saveSessionName}
+          setEditingSessionId={setEditingSessionId}
+        />
 
-        <div className="sessions-header">
-          <span>Sessions</span>
-          <button onClick={createNewSession} className="new-session-btn">+</button>
-        </div>
-
-        <div className="sessions-list">
-          {sessions.map(session => (
-            <div
-              key={session.id}
-              className={`nav-item ${session.id === activeSessionId ? 'active' : ''}`}
-              onClick={() => switchSession(session.id)}
-              onDoubleClick={(e) => startEditing(session, e)}
-            >
-              <div className="session-info">
-                <span>💬</span>
-                {editingSessionId === session.id ? (
-                  <input
-                    autoFocus
-                    value={editName}
-                    onChange={(e) => setEditName(e.target.value)}
-                    onKeyDown={saveSessionName}
-                    onBlur={() => setEditingSessionId(null)}
-                    className="session-name-input"
-                    onClick={(e) => e.stopPropagation()}
-                  />
-                ) : (
-                  <span className="session-name">{session.name}</span>
-                )}
-              </div>
-              <button
-                className="delete-session-btn"
-                onClick={(e) => deleteSession(session.id, e)}
-                title="Delete Session"
-              >
-                ×
-              </button>
-            </div>
-          ))}
-        </div>
-
-        <div className="divider"></div>
-
-        <div className="nav-item">
-          <span>📊</span> Portfolio Risk
-        </div>
-        <div className="nav-item">
-          <span>🧠</span> Memory Bank
-        </div>
-        <div className="nav-item">
-          <span>⚙️</span> Settings
+        <div className="content-area">
+          <Routes>
+            <Route path="/" element={
+              <Chat
+                activeSession={activeSession}
+                messages={messages}
+                input={input}
+                setInput={setInput}
+                handleSubmit={handleSubmit}
+                isLoading={isLoading}
+              />
+            } />
+            <Route path="/portfolio-risk" element={<PortfolioRisk />} />
+            <Route path="/memory-bank" element={<MemoryBank />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
         </div>
       </div>
-
-      <div className="chat-area">
-        <div className="chat-header">
-          <div className="session-info">
-            <h3>TIMELENS</h3>
-            <span className="session-badge">{activeSession.name}</span>
-          </div>
-          <div className="status-indicator">
-            <span className="status-dot"></span>
-            <span>System Online</span>
-          </div>
-        </div>
-
-        <div className="chat-messages">
-          {messages.map((msg, index) => (
-            <div key={index} className={`message ${msg.role}`}>
-              {msg.content.split('\n').map((line, i) => (
-                <p key={i} style={{ margin: '5px 0' }}>{line}</p>
-              ))}
-            </div>
-          ))}
-          {isLoading && (
-            <div className="message bot">
-              <span className="typing-indicator">Analyzing timelines...</span>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-
-        <div className="input-area">
-          <form onSubmit={handleSubmit} className="input-container">
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask about your financial future..."
-              disabled={isLoading}
-            />
-            <button type="submit" disabled={isLoading}>
-              {isLoading ? 'Scanning...' : 'Send'}
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
+    </Router>
   )
 }
 

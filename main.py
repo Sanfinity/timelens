@@ -41,5 +41,23 @@ async def chat(request: QueryRequest):
         # Fallback if ADK fails (e.g. API Key issue)
         return {"response": "I'm having trouble connecting to my brain (ADK Error). Please check API keys."}
 
+@app.get("/api/portfolio/risk")
+async def get_portfolio_risk():
+    try:
+        # In a real app, we'd fetch the user's portfolio from a database
+        # For now, we'll use a mock portfolio
+        mock_portfolio = pd.DataFrame({
+            'Symbol': ['AAPL', 'GOOGL', 'MSFT', 'AMZN'],
+            'Weight': [0.25, 0.25, 0.25, 0.25]
+        })
+        
+        from agents.risk_engine import RiskEngine
+        risk_engine = RiskEngine()
+        risk_data = await risk_engine.calculate_portfolio_risk(mock_portfolio)
+        return risk_data
+    except Exception as e:
+        logger.error(f"Error fetching portfolio risk: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 if __name__ == "__main__":
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

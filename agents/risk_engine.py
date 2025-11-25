@@ -50,10 +50,24 @@ class RiskEngine:
             else:
                 risk_score = 9
                 
+            # Prepare chart data (last 30 days for visualization)
+            chart_data = []
+            if not port_returns.empty:
+                # Get last 30 days
+                recent_returns = port_returns.tail(30)
+                cumulative_returns = (1 + recent_returns).cumprod()
+                
+                for date, value in cumulative_returns.items():
+                    chart_data.append({
+                        "date": date.strftime("%Y-%m-%d"),
+                        "value": float(value)
+                    })
+
             return {
                 "risk_score": risk_score,
                 "volatility": f"{volatility:.2%}",
-                "var_95": f"{var_95:.2%}"
+                "var_95": f"{var_95:.2%}",
+                "chart_data": chart_data
             }
         except Exception as e:
             logger.error(f"Risk calculation failed: {e}")
