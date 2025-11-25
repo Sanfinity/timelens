@@ -21,6 +21,14 @@ debug_tools.log
 # User Data
 user_preferences.json
 user_data.json
+user_portfolio.json
+
+# Database
+chroma_db/
+
+# Test Results
+validation_results.txt
+ai_validation_report.json
 
 # IDEs
 .vscode/

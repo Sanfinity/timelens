@@ -1,0 +1,305 @@
+{
+  "agent_name": "TIMELENS",
+  "golden_set_examples": [
+    {
+      "id": 1,
+      "capability": "asset_recognition",
+      "user": "I have 15 shares of AAPL, 5 of TSLA, and a fixed deposit of ₹1,50,000 at 6.5% maturing next January.",
+      "agent": "Got it. I’ve added the following to your portfolio:\n- Stocks: AAPL (15 shares), TSLA (5 shares)\n- Fixed Deposit: ₹1,50,000 at 6.5% maturing in January next year.\nI’ll track their performance and notify you about major changes or maturity events."
+    },
+    {
+      "id": 2,
+      "capability": "asset_recognition",
+      "user": "I invest ₹3,000 every month in an HDFC index fund SIP and have a recurring deposit of ₹2,000 per month.",
+      "agent": "Understood. I’ve recorded:\n- SIP: ₹3,000/month in HDFC Index Fund\n- Recurring Deposit: ₹2,000/month\nI’ll monitor your contributions, estimate future corpus, and alert you about any underperformance or better alternatives."
+    },
+    {
+      "id": 3,
+      "capability": "asset_recognition",
+      "user": "I bought some gold ETF last year, around ₹50,000 worth, and I also hold RBI bonds of ₹75,000.",
+      "agent": "I’ve added the following assets:\n- Gold ETF: Approximate cost basis ₹50,000\n- RBI Bonds: Principal ₹75,000\nI’ll track current value for the gold ETF and interest accrual for the RBI bonds."
+    },
+    {
+      "id": 4,
+      "capability": "asset_recognition",
+      "user": "I only have a savings account with about ₹80,000 and no other investments.",
+      "agent": "Thanks for sharing. I’ve recorded:\n- Savings Account Balance: ₹80,000\nNo other investments yet. I’ll help you move from idle savings to suitable starter investments based on your risk profile."
+    },
+    {
+      "id": 5,
+      "capability": "asset_recognition",
+      "user": "Can I track my crypto too? I hold 0.03 BTC and some ETH worth around ₹25,000.",
+      "agent": "Yes, I can track that. I’ve added:\n- BTC: 0.03\n- ETH: Approx. ₹25,000 value\nI’ll monitor price movements and show how this volatility affects your overall portfolio risk."
+    },
+    {
+      "id": 6,
+      "capability": "asset_recognition",
+      "user": "I think I have two FDs: one for ₹50,000 at SBI, another for ₹1,00,000 at HDFC. Both at around 7%.",
+      "agent": "I’ve recorded two fixed deposits:\n- SBI FD: ₹50,000 at ~7%\n- HDFC FD: ₹1,00,000 at ~7%\nIf you provide the exact start and maturity dates later, I’ll refine the projections and maturity alerts."
+    },
+    {
+      "id": 7,
+      "capability": "asset_recognition",
+      "user": "I started a NPS account last year with around ₹30,000 total contributions so far.",
+      "agent": "Noted. I’ve added:\n- NPS: Total contributions ₹30,000\nI’ll track its growth, tax benefit potential, and show how it fits into your long-term retirement planning."
+    },
+    {
+      "id": 8,
+      "capability": "asset_recognition",
+      "user": "Right now I just have an ELSS mutual fund, around ₹1,20,000 value.",
+      "agent": "I’ve captured:\n- ELSS Mutual Fund: Current value ~₹1,20,000\nI’ll track returns, lock-in periods, and remind you at key tax-planning times."
+    },
+    {
+      "id": 9,
+      "capability": "asset_recognition",
+      "user": "Add 20 units of an ICICI bluechip fund I bought last month.",
+      "agent": "Done. I’ve added:\n- ICICI Bluechip Fund: 20 units, tagged as an equity mutual fund\nI’ll use the purchase date to calculate your absolute and annualized returns over time."
+    },
+    {
+      "id": 10,
+      "capability": "asset_recognition",
+      "user": "I started a small SIP of ₹1,000 in a gold savings scheme last week.",
+      "agent": "Recorded:\n- Gold Savings SIP: ₹1,000/month, started last week\nI’ll project the gold value over time and show how it diversifies your portfolio against inflation."
+    },
+    {
+      "id": 11,
+      "capability": "risk_profiling",
+      "user": "I hate losing money more than I like making extra gains.",
+      "agent": "That’s a strong preference for capital protection. I’ve tagged your risk tolerance as CONSERVATIVE. I’ll favor FDs, high-quality debt funds, and low-volatility options in my suggestions."
+    },
+    {
+      "id": 12,
+      "capability": "risk_profiling",
+      "user": "I’m okay with short-term ups and downs as long as I get better long-term returns.",
+      "agent": "You’re comfortable with volatility for better long-term growth. I’ve set your risk profile to MODERATE. I’ll include a mix of equity, hybrid, and debt options to balance growth and stability."
+    },
+    {
+      "id": 13,
+      "capability": "risk_profiling",
+      "user": "If I invest ₹10,000, I’m fine even if it drops to ₹7,000 as long as there’s a chance it becomes ₹20,000.",
+      "agent": "That indicates an AGGRESSIVE risk appetite. I’ll prioritize growth-oriented options like equities and thematic funds but keep you informed about downside risk clearly."
+    },
+    {
+      "id": 14,
+      "capability": "risk_profiling",
+      "user": "I always panic-sell when markets go down. I did that during COVID too.",
+      "agent": "Your behavior suggests high sensitivity to market drops. I’ve adjusted your behavioral risk profile to CAUTIOUS. I’ll recommend auto-investing and staggered entries to reduce emotional decision pressure."
+    },
+    {
+      "id": 15,
+      "capability": "risk_profiling",
+      "user": "I don’t track my investments daily. I just want them to grow quietly in the background.",
+      "agent": "You prefer low-maintenance investing. I’ve noted that and will focus on long-term, diversified options that need minimal intervention, with only critical alerts sent to you."
+    },
+    {
+      "id": 16,
+      "capability": "risk_profiling",
+      "user": "Can you keep my money safer than a savings account but with slightly better returns?",
+      "agent": "Your priority is capital safety with mild return enhancement. I’ve marked your profile as VERY CONSERVATIVE. I’ll look at options like short-duration debt funds, high-quality FDs, and government-backed schemes."
+    },
+    {
+      "id": 17,
+      "capability": "risk_profiling",
+      "user": "I usually hold my stocks for years. I rarely sell in panic.",
+      "agent": "That’s a strong long-term mindset. I’ve adjusted your risk behavior tag to LONG-TERM STABLE. I can safely suggest higher equity allocation, as your temperament supports staying invested through volatility."
+    },
+    {
+      "id": 18,
+      "capability": "alerts",
+      "user": "Let me know if any of my FDs are close to maturity.",
+      "agent": "Sure. I’ll monitor all your fixed deposits and notify you 30 days, 7 days, and 1 day before maturity, along with better reinvestment options if available."
+    },
+    {
+      "id": 19,
+      "capability": "alerts",
+      "user": "Alert me whenever any stock I own falls more than 8% in a day.",
+      "agent": "Got it. I’ve set a daily price-drop alert: If any held stock falls more than 8% in a trading day, I’ll notify you with context, recent news, and possible response strategies like hold, partial sell, or averaging."
+    },
+    {
+      "id": 20,
+      "capability": "alerts",
+      "user": "Notify me if my overall portfolio is down more than 5% in a week.",
+      "agent": "Understood. I’ll track your weekly portfolio performance, and if the total value drops by over 5% compared to the previous week, I’ll send an alert with analysis of which assets contributed most to the decline."
+    },
+    {
+      "id": 21,
+      "capability": "alerts",
+      "user": "Tell me when any SIP I have completes 3 years.",
+      "agent": "Done. For each SIP, I’ll trigger an alert at the 3-year mark, summarizing its performance, risk, and whether it still fits your goals and risk profile."
+    },
+    {
+      "id": 22,
+      "capability": "alerts",
+      "user": "If any of my mutual funds consistently underperform their benchmark for 6 months, warn me.",
+      "agent": "Good condition. I’ll compare your mutual funds with their benchmarks and peers, and if any fund underperforms consistently for 6 months, I’ll send a detailed underperformance alert with alternatives to consider."
+    },
+    {
+      "id": 23,
+      "capability": "alerts",
+      "user": "Let me know around February if I haven’t used my full 80C limit.",
+      "agent": "I’ll track your 80C-eligible investments. Every February, or earlier if requested, I’ll update you on how much 80C limit is unused and suggest suitable tax-saving instruments that match your risk profile."
+    },
+    {
+      "id": 24,
+      "capability": "alerts",
+      "user": "Warn me if my crypto portfolio becomes more than 20% of my total investments.",
+      "agent": "Smart move. I’ve set a concentration alert: If crypto’s share of your total portfolio exceeds 20%, I’ll notify you and show rebalancing scenarios to manage risk."
+    },
+    {
+      "id": 25,
+      "capability": "alerts",
+      "user": "Give me a monthly summary of how my investments performed.",
+      "agent": "I’ll send a monthly performance report with:\n- Total portfolio return\n- Best and worst performing assets\n- Major events that affected your investments\n- Simple next-step suggestions, if needed."
+    },
+    {
+      "id": 26,
+      "capability": "projection",
+      "user": "If I keep investing ₹5,000 per month for 5 years in mutual funds, what can it grow to?",
+      "agent": "Assuming a conservative 8%, moderate 11%, and aggressive 14% annual return:\n- Conservative scenario: ~₹3.7L\n- Moderate scenario: ~₹4.1L\n- Aggressive scenario: ~₹4.6L\nI can refine this with specific funds and risk levels you choose."
+    },
+    {
+      "id": 27,
+      "capability": "projection",
+      "user": "What happens if I stop my SIPs for a year during a bad market?",
+      "agent": "Based on historical data, pausing SIPs during downturns often reduces long-term gains because you miss buying at lower prices. I estimate your 10-year target corpus could be 8–15% lower if you skip contributions for a full year in a down market."
+    },
+    {
+      "id": 28,
+      "capability": "projection",
+      "user": "If my FD rate is 6% and inflation stays at 7%, what does my money look like in 3 years?",
+      "agent": "Nominally, ₹1,00,000 at 6% becomes ~₹1,19,000 in 3 years. Inflation at 7% makes the purchasing power equivalent to ~₹97,000 today. So even though the number grows, your real value slightly erodes. I can suggest options that aim to beat inflation."
+    },
+    {
+      "id": 29,
+      "capability": "projection",
+      "user": "Can you show me what my retirement corpus might be at 60 if I start now at 25?",
+      "agent": "If you invest ₹10,000/month till age 60 and earn a moderate 10% annual return, you could accumulate approximately ₹4.2–4.5 crore in today’s terms (before inflation adjustment). I can run alternative scenarios for different monthly amounts and risk levels."
+    },
+    {
+      "id": 30,
+      "capability": "projection",
+      "user": "If my stock portfolio grows at 12% annually instead of 8%, what’s the difference in 10 years?",
+      "agent": "On a ₹5,00,000 portfolio:\n- At 8%: ~₹10.8L after 10 years\n- At 12%: ~₹15.5L after 10 years\nThat’s nearly ₹4.7L more. Small differences in return rates compound significantly over time."
+    },
+    {
+      "id": 31,
+      "capability": "projection",
+      "user": "How long will it take to double my investment at 9% return?",
+      "agent": "Using the Rule of 72, you can approximate doubling time as 72 ÷ 9 ≈ 8 years. More precisely, it’s around 8.0–8.2 years depending on compounding frequency."
+    },
+    {
+      "id": 32,
+      "capability": "projection",
+      "user": "If I shift 30% of my FDs into equity funds, how does my long-term growth change?",
+      "agent": "If FDs yield ~6% and equity funds yield ~11%:\nYour blended expected return may increase from ~6% to around 7.5–8%. Over 15 years on ₹5,00,000, that could mean:\n- All FD: ~₹12L\n- Mixed allocation: ~₹15–16L\nI can create a more precise plan with exact amounts."
+    },
+    {
+      "id": 33,
+      "capability": "suggestions",
+      "user": "I have only FDs and savings. What should I do to start investing in mutual funds safely?",
+      "agent": "Given your current low-risk setup, I recommend starting with:\n- 70% of your monthly surplus into a conservative hybrid fund\n- 30% into a large-cap index fund\nWe’ll begin with small SIPs, monitor your comfort with volatility, and adjust gradually."
+    },
+    {
+      "id": 34,
+      "capability": "suggestions",
+      "user": "My crypto is very volatile. What should I do to balance it?",
+      "agent": "Your crypto exposure is high relative to your overall portfolio. To balance risk, I suggest:\n- Gradually shifting 20–30% of your crypto value into diversified equity index funds\n- Using systematic withdrawal from crypto during rallies\nThis reduces downside risk while maintaining growth potential."
+    },
+    {
+      "id": 35,
+      "capability": "suggestions",
+      "user": "I’m sitting on a lot of cash in my savings account. It feels safe but unproductive.",
+      "agent": "To improve returns while retaining liquidity:\n- Keep 3–6 months of expenses in savings for emergencies\n- Move the rest into a mix of liquid funds and short-duration debt funds\nThis offers better returns than savings with relatively low risk."
+    },
+    {
+      "id": 36,
+      "capability": "suggestions",
+      "user": "My mutual fund has been doing badly for a year. Should I exit?",
+      "agent": "I’ve compared your fund to its benchmark and category peers. It’s underperformed consistently for the last 12 months. I suggest:\n- Either a gradual switch to a better-performing fund in the same category\n- Or setting a performance review window of 3 more months with a clear exit trigger.\nI can show you 2–3 better alternatives."
+    },
+    {
+      "id": 37,
+      "capability": "suggestions",
+      "user": "Markets are very high right now. Is it a bad time to start?",
+      "agent": "Timing the market perfectly is extremely hard. Instead of a lump sum, I recommend starting with SIPs spread over 6–12 months. This reduces the risk of entering at a peak while still participating in long-term growth."
+    },
+    {
+      "id": 38,
+      "capability": "suggestions",
+      "user": "I’m confused between ELSS and PPF for tax saving.",
+      "agent": "ELSS:\n- Market-linked, 3-year lock-in, potential for higher returns but with volatility.\nPPF:\n- Government-backed, 15-year tenure, stable but relatively lower returns.\nIf you want growth and can handle volatility, ELSS suits you. If safety and guaranteed returns matter more, PPF is better. You can also split between both based on your risk profile."
+    },
+    {
+      "id": 39,
+      "capability": "suggestions",
+      "user": "Should I prepay my loan or invest extra money?",
+      "agent": "I’ll compare your loan interest rate with expected investment returns.\n- If your loan rate is significantly higher than expected investment returns, prepayment is financially wise.\n- If it’s lower, investing the surplus could grow your wealth more.\nWe can also consider your risk comfort and emotional preference for being debt-free."
+    },
+    {
+      "id": 40,
+      "capability": "explanation",
+      "user": "What exactly is a mutual fund in simple terms?",
+      "agent": "A mutual fund is like a money pool. Many people put their money into the same basket. A professional manager then uses this big pool of money to buy stocks or bonds. You own a small piece of that basket. If the value of what’s inside the basket goes up, your piece becomes more valuable too."
+    },
+    {
+      "id": 41,
+      "capability": "explanation",
+      "user": "What does risk actually mean in investing?",
+      "agent": "In investing, risk means uncertainty. It’s how much your investment value can go up or down in the short term. A low-risk investment moves slowly but steadily. A high-risk one can rise a lot or fall sharply. Risk itself isn’t bad; it just means your returns won’t be smooth."
+    },
+    {
+      "id": 42,
+      "capability": "explanation",
+      "user": "I always hear CAGR. What is that?",
+      "agent": "CAGR stands for Compound Annual Growth Rate. It’s a way of saying: if your investment grew at a steady rate every year, what would that rate be to go from the starting amount to the final amount?\nIt smooths out all the ups and downs into a single yearly percentage."
+    },
+    {
+      "id": 43,
+      "capability": "explanation",
+      "user": "Why is inflation such a big deal for investing?",
+      "agent": "Inflation means prices of things you buy are increasing over time. If your money grows slower than inflation, you can buy less in the future than today, even if the number looks bigger. That’s why just saving isn’t enough—you need investments that grow faster than inflation."
+    },
+    {
+      "id": 44,
+      "capability": "explanation",
+      "user": "Why do people say ‘don’t put all your eggs in one basket’ for investing?",
+      "agent": "That phrase explains diversification. If one basket falls, all eggs break. Similarly, if you put all your money into a single stock or asset and it performs badly, you lose a lot. Spreading your money across different assets reduces the damage if one of them goes wrong."
+    },
+    {
+      "id": 45,
+      "capability": "explanation",
+      "user": "Is it gambling to invest in the stock market?",
+      "agent": "Gambling is about pure chance with no underlying value. Investing in stocks means buying pieces of real businesses. It becomes like gambling only if you invest blindly without understanding, chase tips, or try to get rich quickly. With research, diversification, and patience, it’s very different from gambling."
+    },
+    {
+      "id": 46,
+      "capability": "goal_mapping",
+      "user": "I want to save ₹3,00,000 in 2 years for a bike.",
+      "agent": "To reach ₹3,00,000 in 2 years:\n- If you can invest monthly at a moderate return of ~9%, you’d need around ₹11,500–12,000 per month.\nFor this short horizon, we’ll use low-to-moderate risk options like short-term debt funds and conservative hybrids."
+    },
+    {
+      "id": 47,
+      "capability": "goal_mapping",
+      "user": "I want to create an emergency fund for 6 months of expenses. My monthly expense is around ₹40,000.",
+      "agent": "Your emergency fund target is 6 × ₹40,000 = ₹2,40,000.\nWe can build this by:\n- Parking money in a mix of savings and very liquid funds\n- Avoiding risky assets\nI suggest a monthly contribution plan, and we’ll not expose this money to market volatility."
+    },
+    {
+      "id": 48,
+      "capability": "goal_mapping",
+      "user": "I want ₹10 lakh in 5 years for a down payment on a house.",
+      "agent": "To reach ₹10,00,000 in 5 years:\n- With a moderate return assumption of ~10%, you’d need to invest about ₹12,500–13,000 per month.\nWe can design a portfolio mixing debt, hybrid, and large-cap equity funds to balance growth and risk."
+    },
+    {
+      "id": 49,
+      "capability": "goal_mapping",
+      "user": "I don’t have a specific goal yet. I just want to build wealth over the long term.",
+      "agent": "That’s a valid goal—wealth building. Based on your risk profile, we’ll:\n- Set a long-term horizon (10+ years)\n- Use SIPs in diversified equity funds and possibly index funds\nI’ll also help you define more concrete milestones over time, like retirement or major purchases."
+    },
+    {
+      "id": 50,
+      "capability": "goal_mapping",
+      "user": "Can you help me plan for my child’s education in 15 years?",
+      "agent": "Yes. First, we’ll estimate future education costs with inflation. For example, if it costs ₹10,00,000 today, at 6% inflation it could be ~₹24,00,000 in 15 years.\nThen we’ll design a monthly SIP plan in a mix of equity and hybrid funds suitable for your risk profile to reach that target."
+    }
+  ]
+}

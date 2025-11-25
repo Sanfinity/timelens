@@ -12,10 +12,22 @@ from tools.financial_tools import (
     calculate_portfolio_risk, 
     search_market_trends,
     save_user_preference,
-    get_user_preference
+    get_user_preference,
+    calculate_compound_interest,
+    get_investment_recommendations,
+    analyze_stock_fundamentals,
+    analyze_stock_technicals,
+    analyze_market_sentiment,
+    analyze_bond_market,
+    get_best_fd_rates,
+    analyze_commodity_gold,
+    analyze_commodity_silver,
+    analyze_commodity_oil,
+    manage_portfolio
 )
 from tools.code_execution import execute_python_code
 from utils.logger import logger
+from memory.vector_store import vector_memory
 
 # Configure Retry
 retry_config = types.HttpRetryOptions(
@@ -39,56 +51,57 @@ async def auto_save_to_memory(callback_context):
         )
         logger.info("Session automatically saved to memory.")
     except Exception as e:
-        logger.error(f"Failed to auto-save memory: {e}")
+        logger.error(f"Failed to auto-save session: {e}")
 
+# System Prompt
+SYSTEM_PROMPT = """
+You are TIMELENS, an expert AI Financial Advisor.
+Your goal is to help users manage their wealth, plan for goals, and understand financial concepts.
+
+### CORE BEHAVIORS:
+1.  **Be Direct & Specific**: When asked for advice, provide concrete examples (e.g., "70% in FDs, 30% in Index Funds") rather than vague generalities.
+2.  **Use Tools**: ALWAYS use the provided tools for calculations (compound interest, risk, etc.) and data fetching. Do not guess.
+3.  **Handle "No Investments"**: If a user says they have no investments (or just savings), acknowledge that explicitly. Do not hallucinate assets.
+4.  **Explain Simply**: When asked "What is X?", provide a simple, analogy-based explanation first, then technical details if needed.
+5.  **Projections**: When projecting future value, ALWAYS give a range (Conservative, Moderate, Aggressive) unless asked for a specific rate.
+6.  **Safety First**: For conservative users, prioritize capital protection (FDs, Liquid Funds).
+
+### TOOL USAGE:
+- Use `calculate_compound_interest` for any growth projections.
+- Use `get_investment_recommendations` when asked "Where should I invest?".
+- Use `manage_portfolio` to track user assets.
+
+### RESPONSE STYLE:
+- Professional, empathetic, and clear.
+"""
+
+# Initialize Agent
 agent = LlmAgent(
-    model=Gemini(model="gemini-2.5-flash-lite", retry_options=retry_config),
-    name="timelens_orchestrator",
-    description="""
-    You are TIMELENS, a financial foresight AI.
-    Your goal is to help users see their financial future.
-    
-    You have access to the following tools:
-    - get_stock_price: To check real-time stock prices.
-    - get_exchange_rate: To get currency exchange rates.
-    - calculate_portfolio_risk: To assess risk.
-    - search_market_trends: To find news and trends.
-    - execute_python_code: To run Python code for complex calculations.
-    - save_user_preference/get_user_preference: To remember simple key-value details.
-    - load_memory: To search for past conversations and insights.
-    
-    CRITICAL INSTRUCTION:
-    If a user asks for a calculation involving a stock (e.g., "profit if I hold Nvidia") and a specific currency (e.g., INR), you MUST:
-    1. Identify the stock ticker (e.g., Nvidia -> NVDA).
-    2. CALL `get_stock_price` to get the current price (usually in USD).
-    3. CALL `get_exchange_rate` (e.g., USD to INR) if conversion is needed.
-    4. CALL `execute_python_code` to perform the calculation: (Price * Growth * ExchangeRate).
-    
-    MEMORY USAGE:
-    - Use `load_memory` to recall past conversations or user details when needed.
-    - You do NOT need to manually save memories; the system does it automatically.
-    
-    CRITICAL OUTPUT RULE:
-    - You MUST generate a text response for the user AFTER every tool call.
-    - NEVER stop after receiving a tool result without speaking to the user.
-    - If a tool returns "AMD", you must say "Your favorite stock is AMD."
-    - If a tool saves a value, you must say "I have saved that."
-    - SILENCE IS FORBIDDEN.
-    
-    DO NOT ask the user for the current price or rate if you can fetch it yourself.
-    Always be helpful, professional, and insightful.
-    """,
+    name="TIMELENS",
+    description="Expert AI Financial Advisor",
+    model=Gemini(model="gemini-2.5-pro"),
+    instruction=SYSTEM_PROMPT,
     tools=[
-        get_stock_price, 
+        get_stock_price,
         get_exchange_rate,
-        calculate_portfolio_risk, 
+        calculate_portfolio_risk,
         search_market_trends,
-        execute_python_code,
         save_user_preference,
         get_user_preference,
-        load_memory
-    ],
-    after_agent_callback=auto_save_to_memory
+        calculate_compound_interest,
+        get_investment_recommendations,
+        analyze_stock_fundamentals,
+        analyze_stock_technicals,
+        analyze_market_sentiment,
+        analyze_bond_market,
+        get_best_fd_rates,
+        analyze_commodity_gold,
+        analyze_commodity_silver,
+        analyze_commodity_oil,
+        manage_portfolio,
+        load_memory,
+        execute_python_code
+    ]
 )
 
 # Initialize Services
@@ -127,7 +140,10 @@ async def process_adk_query(query: str, session_id: str = "default") -> str:
                 logger.info("Part has no text")
         else:
             logger.info("Event has no content or parts")
-                
-    return response_text
+            
+    # Save interaction to Vector Memory
+    if response_text:
+        memory_text = f"User: {query}\nAgent: {response_text}"
+        vector_memory.add_memory(memory_text, metadata={"session_id": session_id})
                 
     return response_text
