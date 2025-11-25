@@ -32,4 +32,36 @@ class UserContext:
         self.save_data()
 
     def get_profile(self):
-        return self.data
+        # Start with base data (history)
+        profile = self.data.copy()
+        
+        # 1. Load Risk Tolerance from preferences
+        try:
+            if os.path.exists("user_preferences.json"):
+                with open("user_preferences.json", "r") as f:
+                    prefs = json.load(f)
+                    profile["risk_tolerance"] = prefs.get("risk_tolerance", "Medium")
+        except Exception as e:
+            logger.error(f"Error loading preferences in context: {e}")
+
+        # 2. Load Portfolio Summary
+        try:
+            if os.path.exists("user_portfolio.json"):
+                with open("user_portfolio.json", "r") as f:
+                    portfolio_list = json.load(f)
+                    portfolio_map = {}
+                    for item in portfolio_list:
+                        sym = item.get("symbol", "Unknown")
+                        portfolio_map[sym] = item
+                    profile["portfolio"] = portfolio_map
+                    profile["is_demo"] = False
+            else:
+                # No portfolio file -> Empty portfolio
+                profile["portfolio"] = {}
+                profile["is_demo"] = False
+        except Exception as e:
+            logger.error(f"Error loading portfolio in context: {e}")
+            profile["portfolio"] = {}
+            profile["is_demo"] = False
+
+        return profile

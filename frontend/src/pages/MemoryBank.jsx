@@ -26,6 +26,25 @@ const MemoryBank = () => {
         fetchMemory();
     }, []);
 
+    const handleReset = async () => {
+        if (window.confirm("Are you sure you want to reset ALL data? This cannot be undone.")) {
+            try {
+                const response = await fetch('http://localhost:8000/api/reset', {
+                    method: 'POST',
+                });
+                if (response.ok) {
+                    alert("Data reset successfully. The page will reload.");
+                    window.location.reload();
+                } else {
+                    alert("Failed to reset data.");
+                }
+            } catch (err) {
+                console.error("Error resetting data:", err);
+                alert("Error resetting data.");
+            }
+        }
+    };
+
     if (loading) {
         return (
             <div className="page-container">
@@ -49,7 +68,23 @@ const MemoryBank = () => {
 
     return (
         <div className="page-container">
-            <h1 className="page-title">Memory Bank</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
+                <h1 className="page-title" style={{ marginBottom: 0 }}>Memory Bank</h1>
+                <button
+                    onClick={handleReset}
+                    style={{
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        border: 'none',
+                        padding: '0.5rem 1rem',
+                        borderRadius: '0.5rem',
+                        cursor: 'pointer',
+                        fontWeight: 'bold'
+                    }}
+                >
+                    Reset Data
+                </button>
+            </div>
 
             <div className="memory-grid">
                 {/* User Profile Section */}

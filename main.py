@@ -7,6 +7,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import uvicorn
+import json
+import yfinance as yf
+import pandas as pd
 from utils.logger import logger
 from agents.adk_orchestrator import process_adk_query
 from memory.user_context import UserContext
@@ -81,22 +84,174 @@ async def get_memory_overview():
         logger.error(f"Error fetching memory overview: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+import json
+import yfinance as yf
+
+# ... (imports)
+
+def load_user_portfolio():
+    """
+    Loads user portfolio from JSON, fetches current prices, and calculates weights.
+    Returns a DataFrame with 'Symbol' and 'Weight'.
+    """
+    try:
+        if not os.path.exists("user_portfolio.json"):
+            logger.warning("user_portfolio.json not found, using mock data")
+            return None
+
+        with open("user_portfolio.json", "r") as f:
+            portfolio_data = json.load(f)
+
+        assets = []
+        total_value = 0
+
+        for item in portfolio_data:
+            if item.get("type") in ["stock", "crypto", "etf"]:
+                symbol = item.get("symbol")
+                if not symbol:
+                    continue
+
+                # Symbol Mapping
+                if item.get("type") == "crypto":
+                    if not symbol.endswith("-USD"):
+                        symbol = f"{symbol}-USD"
+                
+                # Determine Value
+                value = 0
+                qty = item.get("qty")
+                
+                # If we have quantity, fetch price to get current value
+                if qty:
+                    try:
+                        ticker = yf.Ticker(symbol)
+                        # Try fast_info first
+                        price = ticker.fast_info.get('last_price')
+                        
+                        # Fallback to history
+                        if not price:
+                            hist = ticker.history(period="1d")
+                            if not hist.empty:
+                                price = hist['Close'].iloc[-1]
+                        
+                        # Fallback to info (slower)
+                        if not price:
+                             price = ticker.info.get('currentPrice') or ticker.info.get('regularMarketPrice')
+
+                        if price:
+                            value = float(qty) * price
+                    except Exception as e:
+                        logger.warning(f"Could not fetch price for {symbol}: {e}")
+                
+                # Fallback to explicit value in file if fetch failed or no qty
+                if value == 0:
+                    # Check for 'value' or 'value_in_rs' (assuming 1:1 for simplicity or just taking the number)
+                    # Ideally we'd convert currency, but for risk weights, we just need relative magnitude.
+                    val = item.get("value") or item.get("value_in_rs") or item.get("cost_basis")
+                    if val:
+                        value = float(val)
+
+                if value > 0:
+                    assets.append({"Symbol": symbol, "Value": value})
+                    total_value += value
+
+        if not assets:
+            return None
+
+        # Calculate Weights
+        df = pd.DataFrame(assets)
+        df['Weight'] = df['Value'] / total_value
+        return df[['Symbol', 'Weight']]
+
+    except Exception as e:
+        logger.error(f"Error loading portfolio: {e}")
+        return None
+
 @app.get("/api/portfolio/risk")
 async def get_portfolio_risk():
     try:
-        # In a real app, we'd fetch the user's portfolio from a database
-        # For now, we'll use a mock portfolio
-        mock_portfolio = pd.DataFrame({
-            'Symbol': ['AAPL', 'GOOGL', 'MSFT', 'AMZN'],
-            'Weight': [0.25, 0.25, 0.25, 0.25]
-        })
+        portfolio_df = load_user_portfolio()
+        
+        if portfolio_df is None or portfolio_df.empty:
+            return {
+                "risk_score": None, 
+                "volatility": None, 
+                "var_95": None,
+                "message": "No portfolio data available."
+            }
         
         from agents.risk_engine import RiskEngine
         risk_engine = RiskEngine()
-        risk_data = await risk_engine.calculate_portfolio_risk(mock_portfolio)
+        risk_data = await risk_engine.calculate_portfolio_risk(portfolio_df)
         return risk_data
     except Exception as e:
         logger.error(f"Error fetching portfolio risk: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+class SimulationRequest(BaseModel):
+    scenario: str
+
+@app.post("/api/portfolio/simulation")
+async def run_portfolio_simulation(request: SimulationRequest):
+    try:
+        portfolio_df = load_user_portfolio()
+        
+        if portfolio_df is None or portfolio_df.empty:
+             return {"result": "No portfolio data available for simulation."}
+        
+        from agents.risk_engine import RiskEngine
+        risk_engine = RiskEngine()
+        result = await risk_engine.run_simulation(request.scenario, portfolio_df)
+        return {"result": result}
+    except Exception as e:
+        logger.error(f"Error running simulation: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+import shutil
+import glob
+
+@app.post("/api/reset")
+async def reset_data():
+    try:
+        files_to_delete = [
+            "user_portfolio.json",
+            "user_data.json",
+            "user_preferences.json",
+            "event_log.json"
+        ]
+        
+        dirs_to_delete = [
+            "chroma_db"
+        ]
+        
+        # Delete specific files
+        for file in files_to_delete:
+            if os.path.exists(file):
+                try:
+                    os.remove(file)
+                    logger.info(f"Deleted: {file}")
+                except Exception as e:
+                    logger.error(f"Error deleting {file}: {e}")
+
+        # Delete directories
+        for directory in dirs_to_delete:
+            if os.path.exists(directory):
+                try:
+                    shutil.rmtree(directory)
+                    logger.info(f"Deleted directory: {directory}")
+                except Exception as e:
+                    logger.error(f"Error deleting directory {directory}: {e}")
+
+        # Delete log files
+        for log_file in glob.glob("*.log"):
+            try:
+                os.remove(log_file)
+                logger.info(f"Deleted log: {log_file}")
+            except Exception as e:
+                logger.error(f"Error deleting log {log_file}: {e}")
+
+        return {"message": "Data reset complete"}
+    except Exception as e:
+        logger.error(f"Error resetting data: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 if __name__ == "__main__":
