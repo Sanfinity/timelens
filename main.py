@@ -9,6 +9,9 @@ from pydantic import BaseModel
 import uvicorn
 from utils.logger import logger
 from agents.adk_orchestrator import process_adk_query
+from memory.user_context import UserContext
+from memory.vector_store import vector_memory
+from memory.event_log import EventLog
 
 app = FastAPI(title="TIMELENS API", version="1.0")
 
@@ -40,6 +43,43 @@ async def chat(request: QueryRequest):
         logger.error(f"Error processing query: {e}")
         # Fallback if ADK fails (e.g. API Key issue)
         return {"response": "I'm having trouble connecting to my brain (ADK Error). Please check API keys."}
+
+@app.get("/api/memory/overview")
+async def get_memory_overview():
+    try:
+        # 1. User Context (Profile, Risk, Portfolio)
+        user_context = UserContext()
+        profile_data = user_context.get_profile()
+
+        # 2. Recent Semantic Memories (from Vector Store)
+        # We'll try to fetch the last 10 items. 
+        # Since Chroma doesn't have a simple "latest" without timestamp metadata, 
+        # we'll use a generic get() or search.
+        try:
+            # Fetching raw documents from the collection
+            recent_memories_data = vector_memory.collection.get(limit=10)
+            recent_memories = recent_memories_data.get("documents", []) if recent_memories_data else []
+        except Exception as ve:
+            logger.error(f"Error fetching vector memories: {ve}")
+            recent_memories = []
+
+        # 3. System Events (from EventLog)
+        # Since EventLog is currently ephemeral in this codebase (no persistent file loaded by default),
+        # we will check if a log file exists or return a placeholder.
+        # In a real scenario, we'd read 'event_log.json' if it existed.
+        system_events = []
+        if os.path.exists("event_log.json"):
+             with open("event_log.json", "r") as f:
+                 system_events = json.load(f)
+
+        return {
+            "user_profile": profile_data,
+            "recent_memories": recent_memories,
+            "system_events": system_events
+        }
+    except Exception as e:
+        logger.error(f"Error fetching memory overview: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/api/portfolio/risk")
 async def get_portfolio_risk():
